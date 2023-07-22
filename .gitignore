@@ -1,0 +1,7 @@
+data/*.sqlite
+data/*.db
+*.sqlite
+*.db
+.vscode/
+.idea/
+vendor/
