@@ -26,6 +26,12 @@ function notes_init_schema(PDO $pdo): void
 function notes_connect(?string $dbPath = null): PDO
 {
     $path = $dbPath ?? notes_db_path();
+    if ($path !== ':memory:') {
+        $dir = dirname($path);
+        if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+            throw new RuntimeException('Unable to create data directory: ' . $dir);
+        }
+    }
     $pdo = new PDO('sqlite:' . $path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
