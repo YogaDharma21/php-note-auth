@@ -7,3 +7,21 @@ function ensure_session_started(): void
         session_start();
     }
 }
+
+function csrf_token(?array &$session = null): string
+{
+    if ($session === null) {
+        ensure_session_started();
+        if (!isset($_SESSION) || !is_array($_SESSION)) {
+            $_SESSION = [];
+        }
+        if (empty($_SESSION['_csrf_token']) || !is_string($_SESSION['_csrf_token'])) {
+            $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['_csrf_token'];
+    }
+    if (empty($session['_csrf_token']) || !is_string($session['_csrf_token'])) {
+        $session['_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $session['_csrf_token'];
+}
