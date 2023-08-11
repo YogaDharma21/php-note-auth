@@ -25,3 +25,12 @@ function csrf_token(?array &$session = null): string
     }
     return $session['_csrf_token'];
 }
+
+function csrf_verify(?string $token, ?array &$session = null): bool
+{
+    if (!is_string($token) || $token === '') {
+        return false;
+    }
+    $expected = csrf_token($session);
+    return hash_equals($expected, $token);
+}
