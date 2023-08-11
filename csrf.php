@@ -34,3 +34,16 @@ function csrf_verify(?string $token, ?array &$session = null): bool
     $expected = csrf_token($session);
     return hash_equals($expected, $token);
 }
+
+function csrf_input(?array &$session = null): string
+{
+    $escaped = htmlspecialchars(csrf_token($session), ENT_QUOTES, 'UTF-8');
+    return '<input type="hidden" name="csrf_token" value="' . $escaped . '">';
+}
+
+function require_valid_csrf(?string $token, ?array &$session = null): void
+{
+    if (!csrf_verify($token, $session)) {
+        throw new RuntimeException('Invalid CSRF token.');
+    }
+}
