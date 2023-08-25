@@ -15,3 +15,37 @@ function text_len(string $value): int
     }
     return strlen($value);
 }
+
+function validate_registration(string $username, string $email, string $password, string $confirmPassword): array
+{
+    $cleanUser = trim($username);
+    $cleanEmail = strtolower(trim($email));
+    $errors = [];
+
+    $userLen = text_len($cleanUser);
+    if ($userLen < 3 || $userLen > 30) {
+        $errors['username'] = 'Username must be between 3 and 30 characters.';
+    }
+
+    if ($cleanEmail === '' || filter_var($cleanEmail, FILTER_VALIDATE_EMAIL) === false) {
+        $errors['email'] = 'Please enter a valid email address.';
+    }
+
+    $passLen = strlen($password);
+    if ($passLen < 8) {
+        $errors['password'] = 'Password must be at least 8 characters.';
+    }
+
+    if ($password !== $confirmPassword) {
+        $errors['confirm_password'] = 'Passwords do not match.';
+    }
+
+    return [
+        'valid' => $errors === [],
+        'errors' => $errors,
+        'data' => [
+            'username' => $cleanUser,
+            'email' => $cleanEmail,
+        ],
+    ];
+}
