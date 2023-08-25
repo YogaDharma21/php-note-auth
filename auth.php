@@ -26,6 +26,9 @@ function validate_registration(string $username, string $email, string $password
     if ($userLen < 3 || $userLen > 30) {
         $errors['username'] = 'Username must be between 3 and 30 characters.';
     }
+    elseif (preg_match('/^[a-zA-Z0-9_]+$/', $cleanUser) !== 1) {
+        $errors['username'] = 'Username may only contain letters, numbers, and underscores.';
+    }
 
     if ($cleanEmail === '' || filter_var($cleanEmail, FILTER_VALIDATE_EMAIL) === false) {
         $errors['email'] = 'Please enter a valid email address.';
