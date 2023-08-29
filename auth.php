@@ -52,3 +52,15 @@ function validate_registration(string $username, string $email, string $password
         ],
     ];
 }
+
+function find_user_by_login(PDO $pdo, string $identifier): ?array
+{
+    $trimmed = trim($identifier);
+    if ($trimmed === '') {
+        return null;
+    }
+    $stmt = $pdo->prepare('SELECT id, username, email, password_hash, created_at FROM users WHERE username = :username OR email = :email LIMIT 1');
+    $stmt->execute([':username' => $trimmed, ':email' => $trimmed]);
+    $row = $stmt->fetch();
+    return is_array($row) ? $row : null;
+}
