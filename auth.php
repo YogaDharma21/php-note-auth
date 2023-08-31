@@ -76,3 +76,38 @@ function find_user_by_id(PDO $pdo, int $userId): ?array
     $row = $stmt->fetch();
     return is_array($row) ? $row : null;
 }
+
+function register_user(PDO $pdo, string $username, string $email, string $password, string $confirmPassword, ?string $now = null): array
+{
+    $check = validate_registration($username, $email, $password, $confirmPassword);
+    if (!$check['valid']) {
+        return ['ok' => false, 'user_id' => null, 'errors' => $check['errors']];
+    }
+    $cleanUser = $check['data']['username'];
+    $cleanEmail = $check['data']['email'];
+
+    $dupUser = $pdo->prepare('SELECT id FROM users WHERE LOWER(username) = LOWER(:username) LIMIT 1');
+    $dupUser->execute([':username' => $cleanUser]);
+    if ($dupUser->fetch() !== false) {
+        return ['ok' => false, 'user_id' => null, 'errors' => ['username' => 'Username is already taken.']];
+    }
+
+    $dupEmail = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
+    $dupEmail->execute([':email' => $cleanEmail]);
+    if ($dupEmail->fetch() !== false) {
+        return ['ok' => false, 'user_id' => null, 'errors' => ['email' => 'Email is already registered.']];
+    }
+
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $ts = $now ?? gmdate('Y-m-d\TH:i:s\Z');
+    $stmt = $pdo->prepare(
+        'INSERT INTO users (username, email, password_hash, created_at) VALUES (:username, :email, :password_hash, :created_at)'
+    );
+    $stmt->execute([
+        ':username' => $cleanUser,
+        ':email' => $cleanEmail,
+        ':password_hash' => $hash,
+        ':created_at' => $ts,
+    ]);
+    return ['ok' => true, 'user_id' => (int) $pdo->lastInsertId(), 'errors' => []];
+}
