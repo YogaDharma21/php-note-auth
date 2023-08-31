@@ -64,3 +64,15 @@ function find_user_by_login(PDO $pdo, string $identifier): ?array
     $row = $stmt->fetch();
     return is_array($row) ? $row : null;
 }
+
+function find_user_by_id(PDO $pdo, int $userId): ?array
+{
+    if ($userId <= 0) {
+        return null;
+    }
+    $stmt = $pdo->prepare('SELECT id, username, email, created_at FROM users WHERE id = :id LIMIT 1');
+    $stmt->bindValue(':id', $userId, PDO::PARAM_INT);
+    $stmt->execute();
+    $row = $stmt->fetch();
+    return is_array($row) ? $row : null;
+}
