@@ -112,3 +112,16 @@ function register_user(PDO $pdo, string $username, string $email, string $passwo
     ]);
     return ['ok' => true, 'user_id' => (int) $pdo->lastInsertId(), 'errors' => []];
 }
+
+function authenticate_user(PDO $pdo, string $identifier, string $password): ?array
+{
+    $row = find_user_by_login($pdo, $identifier);
+    if ($row === null) {
+        return null;
+    }
+    $hash = (string) ($row['password_hash'] ?? '');
+    if (!password_verify($password, $hash)) {
+        return null;
+    }
+    return $row;
+}
