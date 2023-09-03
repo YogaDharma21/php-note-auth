@@ -59,8 +59,9 @@ function find_user_by_login(PDO $pdo, string $identifier): ?array
     if ($trimmed === '') {
         return null;
     }
+    $emailCandidate = strtolower($trimmed);
     $stmt = $pdo->prepare('SELECT id, username, email, password_hash, created_at FROM users WHERE username = :username OR email = :email LIMIT 1');
-    $stmt->execute([':username' => $trimmed, ':email' => $trimmed]);
+    $stmt->execute([':username' => $trimmed, ':email' => $emailCandidate]);
     $row = $stmt->fetch();
     return is_array($row) ? $row : null;
 }
