@@ -123,5 +123,7 @@ function authenticate_user(PDO $pdo, string $identifier, string $password): ?arr
     if (!password_verify($password, $hash)) {
         return null;
     }
+    unset($row['password_hash']);
+    $row['id'] = (int) $row['id'];
     return $row;
 }
