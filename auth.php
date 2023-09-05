@@ -123,6 +123,11 @@ function authenticate_user(PDO $pdo, string $identifier, string $password): ?arr
     if (!password_verify($password, $hash)) {
         return null;
     }
+    if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+        $newHash = password_hash($password, PASSWORD_DEFAULT);
+        $rehashStmt = $pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
+        $rehashStmt->execute([':hash' => $newHash, ':id' => (int) $row['id']]);
+    }
     unset($row['password_hash']);
     $row['id'] = (int) $row['id'];
     return $row;
