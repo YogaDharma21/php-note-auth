@@ -132,3 +132,29 @@ function authenticate_user(PDO $pdo, string $identifier, string $password): ?arr
     $row['id'] = (int) $row['id'];
     return $row;
 }
+
+function login_session(array $user, ?array &$session = null): void
+{
+    if ($session === null) {
+        ensure_session_started();
+        if (!isset($_SESSION) || !is_array($_SESSION)) {
+            $_SESSION = [];
+        }
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) $user['id'];
+        $_SESSION['username'] = (string) $user['username'];
+        return;
+    }
+    $session['user_id'] = (int) $user['id'];
+    $session['username'] = (string) $user['username'];
+}
+
+function logout_session(?array &$session = null): void
+{
+    if ($session === null) {
+        ensure_session_started();
+        $_SESSION = [];
+        return;
+    }
+    $session = [];
+}
