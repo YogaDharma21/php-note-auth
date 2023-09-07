@@ -140,7 +140,9 @@ function login_session(array $user, ?array &$session = null): void
         if (!isset($_SESSION) || !is_array($_SESSION)) {
             $_SESSION = [];
         }
-        session_regenerate_id(true);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
         $_SESSION['user_id'] = (int) $user['id'];
         $_SESSION['username'] = (string) $user['username'];
         return;
