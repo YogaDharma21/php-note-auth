@@ -160,3 +160,23 @@ function logout_session(?array &$session = null): void
     }
     $session = [];
 }
+
+function current_user_id(?array $session = null): ?int
+{
+    if ($session === null) {
+        ensure_session_started();
+        $raw = $_SESSION['user_id'] ?? null;
+    } else {
+        $raw = $session['user_id'] ?? null;
+    }
+    return is_int($raw) && $raw > 0 ? $raw : (is_numeric($raw) && (int) $raw > 0 ? (int) $raw : null);
+}
+
+function current_user(PDO $pdo, ?array $session = null): ?array
+{
+    $userId = current_user_id($session);
+    if ($userId === null) {
+        return null;
+    }
+    return find_user_by_id($pdo, $userId);
+}
