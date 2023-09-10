@@ -189,3 +189,15 @@ function require_auth_user_id(?array $session = null): int
     }
     return $userId;
 }
+
+function require_auth_or_redirect(PDO $pdo, string $loginPath = 'login.php'): array
+{
+    $user = current_user($pdo);
+    if ($user === null) {
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            header('Location: ' . $loginPath);
+        }
+        exit;
+    }
+    return $user;
+}
