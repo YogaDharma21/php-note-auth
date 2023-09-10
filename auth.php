@@ -180,3 +180,12 @@ function current_user(PDO $pdo, ?array $session = null): ?array
     }
     return find_user_by_id($pdo, $userId);
 }
+
+function require_auth_user_id(?array $session = null): int
+{
+    $userId = current_user_id($session);
+    if ($userId === null) {
+        throw new RuntimeException('Authentication required.');
+    }
+    return $userId;
+}
