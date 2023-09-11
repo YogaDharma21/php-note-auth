@@ -201,3 +201,32 @@ function require_auth_or_redirect(PDO $pdo, string $loginPath = 'login.php'): ar
     }
     return $user;
 }
+
+function set_auth_flash(string $type, string $message, ?array &$session = null): void
+{
+    if ($session === null) {
+        ensure_session_started();
+        $_SESSION['_flash'] = ['type' => $type, 'text' => $message];
+        return;
+    }
+    $session['_flash'] = ['type' => $type, 'text' => $message];
+}
+
+function take_auth_flash(?array &$session = null): ?array
+{
+    if ($session === null) {
+        ensure_session_started();
+        if (!isset($_SESSION['_flash']) || !is_array($_SESSION['_flash'])) {
+            return null;
+        }
+        $flash = $_SESSION['_flash'];
+        unset($_SESSION['_flash']);
+        return $flash;
+    }
+    if (!isset($session['_flash']) || !is_array($session['_flash'])) {
+        return null;
+    }
+    $flash = $session['_flash'];
+    unset($session['_flash']);
+    return $flash;
+}
