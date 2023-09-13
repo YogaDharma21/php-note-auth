@@ -156,6 +156,13 @@ function logout_session(?array &$session = null): void
     if ($session === null) {
         ensure_session_started();
         $_SESSION = [];
+        if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_ACTIVE) {
+            if (ini_get('session.use_cookies')) {
+                $params = session_get_cookie_params();
+                setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], (bool) $params['secure'], (bool) $params['httponly']);
+            }
+            session_destroy();
+        }
         return;
     }
     $session = [];
