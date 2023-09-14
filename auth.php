@@ -35,8 +35,8 @@ function validate_registration(string $username, string $email, string $password
     }
 
     $passLen = strlen($password);
-    if ($passLen < 8) {
-        $errors['password'] = 'Password must be at least 8 characters.';
+    if ($passLen < 8 || $passLen > 128) {
+        $errors['password'] = 'Password must be between 8 and 128 characters.';
     }
 
     if ($password !== $confirmPassword) {
