@@ -185,7 +185,11 @@ function current_user(PDO $pdo, ?array $session = null): ?array
     if ($userId === null) {
         return null;
     }
-    return find_user_by_id($pdo, $userId);
+    $user = find_user_by_id($pdo, $userId);
+    if ($user === null && $session === null) {
+        logout_session();
+    }
+    return $user;
 }
 
 function require_auth_user_id(?array $session = null): int
