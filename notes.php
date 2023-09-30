@@ -5,6 +5,14 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/csrf.php';
 
+function normalize_note_tag(string $tag): string
+{
+    $clean = strtolower(trim($tag));
+    $clean = preg_replace('/[^a-z0-9_-]+/', '-', $clean);
+    $clean = is_string($clean) ? trim($clean, '-') : '';
+    return $clean !== '' ? $clean : 'general';
+}
+
 function validate_note_input(string $title, string $body, string $tag = 'general'): array
 {
     $cleanTitle = trim($title);
@@ -25,7 +33,7 @@ function validate_note_input(string $title, string $body, string $tag = 'general
         $errors['body'] = 'Note body must be 4000 characters or fewer.';
     }
 
-    $cleanTag = trim($tag) !== '' ? strtolower(trim($tag)) : 'general';
+    $cleanTag = normalize_note_tag($tag);
     return [
         'valid' => $errors === [],
         'errors' => $errors,
