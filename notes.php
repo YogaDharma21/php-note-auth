@@ -44,3 +44,25 @@ function validate_note_input(string $title, string $body, string $tag = 'general
         ],
     ];
 }
+
+function create_note(PDO $pdo, int $userId, string $title, string $body, string $tag = 'general', bool $pinned = false, ?string $now = null): int
+{
+    $check = validate_note_input($title, $body, $tag);
+    if (!$check['valid']) {
+        throw new InvalidArgumentException('Invalid note fields.');
+    }
+    $ts = gmdate('Y-m-d\TH:i:s\Z');
+    $stmt = $pdo->prepare(
+        'INSERT INTO notes (user_id, title, body, tag, pinned, created_at, updated_at) VALUES (:user_id, :title, :body, :tag, :pinned, :created_at, :updated_at)'
+    );
+    $stmt->execute([
+        ':user_id' => $userId,
+        ':title' => $check['data']['title'],
+        ':body' => $check['data']['body'],
+        ':tag' => $check['data']['tag'],
+        ':pinned' => $pinned ? 1 : 0,
+        ':created_at' => $ts,
+        ':updated_at' => $ts,
+    ]);
+    return (int) $pdo->lastInsertId();
+}
