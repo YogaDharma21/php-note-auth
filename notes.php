@@ -66,3 +66,13 @@ function create_note(PDO $pdo, int $userId, string $title, string $body, string 
     ]);
     return (int) $pdo->lastInsertId();
 }
+
+function get_note_for_user(PDO $pdo, int $noteId, int $userId): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, user_id, title, body, tag, pinned, created_at, updated_at FROM notes WHERE id = :id AND user_id = :user_id LIMIT 1'
+    );
+    $stmt->execute([':id' => $noteId, ':user_id' => $userId]);
+    $row = $stmt->fetch();
+    return is_array($row) ? $row : null;
+}
