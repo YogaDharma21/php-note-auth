@@ -76,3 +76,20 @@ function get_note_for_user(PDO $pdo, int $noteId, int $userId): ?array
     $row = $stmt->fetch();
     return is_array($row) ? $row : null;
 }
+
+function assert_note_owner(PDO $pdo, int $noteId, int $userId): array
+{
+    if ($noteId <= 0 || $userId <= 0) {
+        throw new RuntimeException('Note not found.');
+    }
+    $stmt = $pdo->prepare('SELECT id, user_id, title, body, tag, pinned, created_at, updated_at FROM notes WHERE id = :id LIMIT 1');
+    $stmt->execute([':id' => $noteId]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        throw new RuntimeException('Note not found.');
+    }
+    if ((int) $row['user_id'] !== $userId) {
+        throw new RuntimeException('Forbidden: you do not own this note.');
+    }
+    return $row;
+}
