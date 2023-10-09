@@ -101,6 +101,11 @@ function list_user_notes(PDO $pdo, int $userId, string $search = '', string $tag
     }
     $sql = 'SELECT id, user_id, title, body, tag, pinned, created_at, updated_at FROM notes WHERE user_id = :user_id';
     $params = [':user_id' => $userId];
+    $trimmedSearch = trim($search);
+    if ($trimmedSearch !== '') {
+        $sql .= ' AND (title LIKE :q OR body LIKE :q)';
+        $params[':q'] = '%' . $trimmedSearch . '%';
+    }
     $sql .= ' ORDER BY pinned DESC, updated_at DESC, id DESC';
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
