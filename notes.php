@@ -103,8 +103,9 @@ function list_user_notes(PDO $pdo, int $userId, string $search = '', string $tag
     $params = [':user_id' => $userId];
     $trimmedSearch = trim($search);
     if ($trimmedSearch !== '') {
-        $sql .= ' AND (title LIKE :q OR body LIKE :q)';
-        $params[':q'] = '%' . $trimmedSearch . '%';
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmedSearch);
+        $sql .= " AND (title LIKE :q ESCAPE '!' OR body LIKE :q ESCAPE '!')";
+        $params[':q'] = '%' . $escaped . '%';
     }
     $sql .= ' ORDER BY pinned DESC, updated_at DESC, id DESC';
     $stmt = $pdo->prepare($sql);
