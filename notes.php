@@ -107,8 +107,23 @@ function list_user_notes(PDO $pdo, int $userId, string $search = '', string $tag
         $sql .= " AND (title LIKE :q ESCAPE '!' OR body LIKE :q ESCAPE '!')";
         $params[':q'] = '%' . $escaped . '%';
     }
+    $trimmedTag = strtolower(trim($tag));
+    if ($trimmedTag !== '') {
+        $sql .= ' AND tag = :tag';
+        $params[':tag'] = $trimmedTag;
+    }
     $sql .= ' ORDER BY pinned DESC, updated_at DESC, id DESC';
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     return $stmt->fetchAll();
+}
+
+function list_user_tags(PDO $pdo, int $userId): array
+{
+    if ($userId <= 0) {
+        return [];
+    }
+    $stmt = $pdo->prepare('SELECT DISTINCT tag FROM notes WHERE user_id = :user_id ORDER BY tag ASC');
+    $stmt->execute([':user_id' => $userId]);
+    return array_values(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
 }
