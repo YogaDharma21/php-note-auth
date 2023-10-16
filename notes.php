@@ -127,3 +127,26 @@ function list_user_tags(PDO $pdo, int $userId): array
     $stmt->execute([':user_id' => $userId]);
     return array_values(array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
 }
+
+function update_user_note(PDO $pdo, int $noteId, int $userId, string $title, string $body, string $tag = 'general', bool $pinned = false, ?string $now = null): bool
+{
+    assert_note_owner($pdo, $noteId, $userId);
+    $check = validate_note_input($title, $body, $tag);
+    if (!$check['valid']) {
+        throw new InvalidArgumentException('Invalid note fields.');
+    }
+    $ts = ($now !== null && $now !== '') ? $now : gmdate('Y-m-d\TH:i:s\Z');
+    $stmt = $pdo->prepare(
+        'UPDATE notes SET title = :title, body = :body, tag = :tag, pinned = :pinned, updated_at = :updated_at WHERE id = :id AND user_id = :user_id'
+    );
+    $stmt->execute([
+        ':title' => $check['data']['title'],
+        ':body' => $check['data']['body'],
+        ':tag' => $check['data']['tag'],
+        ':pinned' => $pinned ? 1 : 0,
+        ':updated_at' => $ts,
+        ':id' => $noteId,
+        ':user_id' => $userId,
+    ]);
+    return $stmt->rowCount() > 0;
+}
