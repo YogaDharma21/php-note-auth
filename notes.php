@@ -150,3 +150,11 @@ function update_user_note(PDO $pdo, int $noteId, int $userId, string $title, str
     ]);
     return $stmt->rowCount() > 0;
 }
+
+function delete_user_note(PDO $pdo, int $noteId, int $userId): bool
+{
+    assert_note_owner($pdo, $noteId, $userId);
+    $stmt = $pdo->prepare('DELETE FROM notes WHERE id = :id AND user_id = :user_id');
+    $stmt->execute([':id' => $noteId, ':user_id' => $userId]);
+    return $stmt->rowCount() > 0;
+}
