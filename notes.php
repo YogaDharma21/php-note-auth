@@ -158,3 +158,18 @@ function delete_user_note(PDO $pdo, int $noteId, int $userId): bool
     $stmt->execute([':id' => $noteId, ':user_id' => $userId]);
     return $stmt->rowCount() > 0;
 }
+
+function toggle_note_pin(PDO $pdo, int $noteId, int $userId, ?string $now = null): bool
+{
+    $existing = assert_note_owner($pdo, $noteId, $userId);
+    $nextPin = ((int) $existing['pinned']) === 1 ? 0 : 1;
+    $ts = ($now !== null && $now !== '') ? $now : gmdate('Y-m-d\TH:i:s\Z');
+    $stmt = $pdo->prepare('UPDATE notes SET pinned = :pinned, updated_at = :updated_at WHERE id = :id AND user_id = :user_id');
+    $stmt->execute([
+        ':pinned' => $nextPin,
+        ':updated_at' => $ts,
+        ':id' => $noteId,
+        ':user_id' => $userId,
+    ]);
+    return $stmt->rowCount() > 0;
+}
