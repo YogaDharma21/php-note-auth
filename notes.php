@@ -173,3 +173,40 @@ function toggle_note_pin(PDO $pdo, int $noteId, int $userId, ?string $now = null
     ]);
     return $stmt->rowCount() > 0;
 }
+
+function render_note_card(array $note, string $csrfInputHtml): string
+{
+    $id = (int) ($note['id'] ?? 0);
+    $title = e((string) ($note['title'] ?? ''));
+    $body = nl2br(e((string) ($note['body'] ?? '')));
+    $tag = e((string) ($note['tag'] ?? 'general'));
+    $updated = e((string) ($note['updated_at'] ?? ''));
+    $isPinned = ((int) ($note['pinned'] ?? 0)) === 1;
+    $pinBadge = $isPinned ? '<span class="badge badge-pin">Pinned</span>' : '';
+    $pinLabel = $isPinned ? 'Unpin' : 'Pin';
+    return '<article class="card note-card">'
+        . '<div class="note-head">'
+        . '<h3>' . $title . '</h3>'
+        . '<div class="note-badges">' . $pinBadge . '<span class="badge">' . $tag . '</span></div>'
+        . '</div>'
+        . '<p class="note-body">' . $body . '</p>'
+        . '<div class="note-foot">'
+        . '<span class="timestamp">' . $updated . '</span>'
+        . '<div class="note-actions">'
+        . '<a class="btn btn-ghost" href="index.php?edit=' . $id . '">Edit</a>'
+        . '<form method="post" action="index.php" class="inline-form">'
+        . $csrfInputHtml
+        . '<input type="hidden" name="action" value="toggle_pin">'
+        . '<input type="hidden" name="note_id" value="' . $id . '">'
+        . '<button type="submit" class="btn btn-ghost">' . $pinLabel . '</button>'
+        . '</form>'
+        . '<form method="post" action="index.php" class="inline-form">'
+        . $csrfInputHtml
+        . '<input type="hidden" name="action" value="delete">'
+        . '<input type="hidden" name="note_id" value="' . $id . '">'
+        . '<button type="submit" class="btn btn-danger">Delete</button>'
+        . '</form>'
+        . '</div>'
+        . '</div>'
+        . '</article>';
+}
