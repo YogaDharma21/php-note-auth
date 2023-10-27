@@ -216,3 +216,28 @@ function render_note_card(array $note, string $csrfInputHtml): string
         . '</div>'
         . '</article>';
 }
+
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    $pdo = notes_connect();
+    $user = require_auth_or_redirect($pdo, 'login.php');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        try {
+            require_valid_csrf((string) ($_POST['csrf_token'] ?? ''));
+            $action = (string) ($_POST['action'] ?? '');
+            $noteId = filter_var($_POST['note_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+            if ($action === 'delete') {
+                delete_user_note($pdo, $noteId, (int) $user['id']);
+                set_auth_flash('success', 'Note deleted.');
+            } elseif ($action === 'toggle_pin') {
+                toggle_note_pin($pdo, $noteId, (int) $user['id']);
+                set_auth_flash('success', 'Note pin updated.');
+            }
+        } catch (Throwable $err) {
+            set_auth_flash('error', $err->getMessage());
+        }
+    }
+    if (!headers_sent()) {
+        header('Location: index.php');
+    }
+    exit;
+}
