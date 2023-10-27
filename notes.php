@@ -47,6 +47,9 @@ function validate_note_input(string $title, string $body, string $tag = 'general
 
 function create_note(PDO $pdo, int $userId, string $title, string $body, string $tag = 'general', bool $pinned = false, ?string $now = null): int
 {
+    if ($userId <= 0) {
+        throw new InvalidArgumentException('User id must be positive.');
+    }
     $check = validate_note_input($title, $body, $tag);
     if (!$check['valid']) {
         throw new InvalidArgumentException('Invalid note fields.');
@@ -69,6 +72,9 @@ function create_note(PDO $pdo, int $userId, string $title, string $body, string 
 
 function get_note_for_user(PDO $pdo, int $noteId, int $userId): ?array
 {
+    if ($noteId <= 0 || $userId <= 0) {
+        return null;
+    }
     $stmt = $pdo->prepare(
         'SELECT id, user_id, title, body, tag, pinned, created_at, updated_at FROM notes WHERE id = :id AND user_id = :user_id LIMIT 1'
     );
