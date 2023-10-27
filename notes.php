@@ -51,7 +51,7 @@ function create_note(PDO $pdo, int $userId, string $title, string $body, string 
     if (!$check['valid']) {
         throw new InvalidArgumentException('Invalid note fields.');
     }
-    $ts = gmdate('Y-m-d\TH:i:s\Z');
+    $ts = ($now !== null && $now !== '') ? $now : gmdate('Y-m-d\TH:i:s\Z');
     $stmt = $pdo->prepare(
         'INSERT INTO notes (user_id, title, body, tag, pinned, created_at, updated_at) VALUES (:user_id, :title, :body, :tag, :pinned, :created_at, :updated_at)'
     );
