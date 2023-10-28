@@ -217,7 +217,7 @@ function render_note_card(array $note, string $csrfInputHtml): string
         . '</article>';
 }
 
-if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FILENAME']) === __FILE__) {
     $pdo = notes_connect();
     $user = require_auth_or_redirect($pdo, 'login.php');
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
