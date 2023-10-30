@@ -1,0 +1,42 @@
+:root {
+  --bg: #08090b;
+  --card: #121316;
+  --surface: #181a1f;
+  --fg: #f4f4f2;
+  --muted: #8a8c92;
+  --border: rgba(255, 255, 255, 0.08);
+  --primary: #f2f1ec;
+  --primary-fg: #0a0a0b;
+  --danger: #d4847a;
+  --danger-bg: rgba(212, 132, 122, 0.14);
+  --success: #9ec5a0;
+  --success-bg: rgba(158, 197, 160, 0.14);
+  --amber: #d2bd93;
+  --amber-bg: rgba(210, 189, 147, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+.shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
