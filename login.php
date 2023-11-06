@@ -10,6 +10,20 @@ $pdo = notes_connect();
 $error = null;
 $identifier = '';
 $flash = take_auth_flash();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $identifier = trim((string) ($_POST['identifier'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+    $user = authenticate_user($pdo, $identifier, $password);
+    if ($user !== null) {
+        login_session($user);
+        if (!headers_sent()) {
+            header('Location: index.php');
+        }
+        exit;
+    }
+    $error = 'Invalid credentials.';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
