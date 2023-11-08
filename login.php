@@ -14,15 +14,20 @@ $flash = take_auth_flash();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $identifier = trim((string) ($_POST['identifier'] ?? ''));
     $password = (string) ($_POST['password'] ?? '');
-    $user = authenticate_user($pdo, $identifier, $password);
-    if ($user !== null) {
-        login_session($user);
-        if (!headers_sent()) {
-            header('Location: index.php');
+    if (!csrf_verify((string) ($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        $error = 'Invalid security token. Please try again.';
+    } else {
+        $user = authenticate_user($pdo, $identifier, $password);
+        if ($user !== null) {
+            login_session($user);
+            if (!headers_sent()) {
+                header('Location: index.php');
+            }
+            exit;
         }
-        exit;
+        $error = 'Invalid username/email or password.';
     }
-    $error = 'Invalid credentials.';
 }
 ?>
 <!DOCTYPE html>
