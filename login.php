@@ -7,6 +7,12 @@ require_once __DIR__ . '/csrf.php';
 
 ensure_session_started();
 $pdo = notes_connect();
+if (current_user_id() !== null) {
+    if (!headers_sent()) {
+        header('Location: index.php');
+    }
+    exit;
+}
 $error = null;
 $identifier = '';
 $flash = take_auth_flash();
