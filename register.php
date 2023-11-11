@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/csrf.php';
+
+ensure_session_started();
+$pdo = notes_connect();
+if (current_user_id() !== null) {
+    if (!headers_sent()) {
+        header('Location: index.php');
+    }
+    exit;
+}
+$errors = [];
+$values = ['username' => '', 'email' => ''];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Notes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="card auth-card">
+      <h1>Create Account</h1>
+      <p class="muted">Register to save private searchable notes.</p>
+      <form method="post" action="register.php" class="stack">
+        <?php echo csrf_input(); ?>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" required maxlength="30" value="<?php echo e($values['username']); ?>">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" required value="<?php echo e($values['email']); ?>">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" required minlength="8">
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm Password</label>
+          <input id="confirm_password" type="password" name="confirm_password" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary">Register</button>
+      </form>
+      <p class="muted">Already have an account? <a href="login.php">Sign in</a></p>
+    </section>
+  </main>
+</body>
+</html>
