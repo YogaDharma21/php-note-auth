@@ -15,6 +15,33 @@ if (current_user_id() !== null) {
 }
 $errors = [];
 $values = ['username' => '', 'email' => ''];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim((string) ($_POST['username'] ?? ''));
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+    $confirm = (string) ($_POST['confirm_password'] ?? '');
+    $values = ['username' => $username, 'email' => $email];
+
+    if (!csrf_verify((string) ($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        $errors['form'] = 'Invalid security token. Please try again.';
+    } else {
+        $result = register_user($pdo, $username, $email, $password, $confirm);
+        if ($result['ok']) {
+            $user = find_user_by_id($pdo, (int) $result['user_id']);
+            if ($user !== null) {
+                login_session($user);
+            }
+            set_auth_flash('success', 'Account created.');
+            if (!headers_sent()) {
+                header('Location: index.php');
+            }
+            exit;
+        }
+        $errors = $result['errors'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
