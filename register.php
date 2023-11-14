@@ -56,23 +56,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <section class="card auth-card">
       <h1>Create Account</h1>
       <p class="muted">Register to save private searchable notes.</p>
+      <?php if (isset($errors['form'])): ?>
+        <div class="alert alert-error"><?php echo e($errors['form']); ?></div>
+      <?php endif; ?>
       <form method="post" action="register.php" class="stack">
         <?php echo csrf_input(); ?>
         <div class="field">
           <label for="username">Username</label>
           <input id="username" type="text" name="username" required maxlength="30" value="<?php echo e($values['username']); ?>">
+          <?php if (isset($errors['username'])): ?>
+            <div class="field-error"><?php echo e($errors['username']); ?></div>
+          <?php endif; ?>
         </div>
         <div class="field">
           <label for="email">Email</label>
           <input id="email" type="email" name="email" required value="<?php echo e($values['email']); ?>">
+          <?php if (isset($errors['email'])): ?>
+            <div class="field-error"><?php echo e($errors['email']); ?></div>
+          <?php endif; ?>
         </div>
         <div class="field">
           <label for="password">Password</label>
           <input id="password" type="password" name="password" required minlength="8">
+          <?php if (isset($errors['password'])): ?>
+            <div class="field-error"><?php echo e($errors['password']); ?></div>
+          <?php endif; ?>
         </div>
         <div class="field">
           <label for="confirm_password">Confirm Password</label>
           <input id="confirm_password" type="password" name="confirm_password" required minlength="8">
+          <?php if (isset($errors['confirm_password'])): ?>
+            <div class="field-error"><?php echo e($errors['confirm_password']); ?></div>
+          <?php endif; ?>
         </div>
         <button type="submit" class="btn btn-primary">Register</button>
       </form>
