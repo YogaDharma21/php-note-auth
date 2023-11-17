@@ -38,6 +38,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!headers_sent()) { header('Location: index.php'); }
                 exit;
             }
+        } elseif ($action === 'delete') {
+            $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+            delete_user_note($pdo, $noteId, $userId);
+            set_auth_flash('success', 'Note deleted.');
+            if (!headers_sent()) { header('Location: index.php'); }
+            exit;
+        } elseif ($action === 'toggle_pin') {
+            $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+            toggle_note_pin($pdo, $noteId, $userId);
+            set_auth_flash('success', 'Pin status updated.');
+            if (!headers_sent()) { header('Location: index.php'); }
+            exit;
         }
     } catch (Throwable $err) {
         $errors['form'] = $err->getMessage();
