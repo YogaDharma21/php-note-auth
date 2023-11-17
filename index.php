@@ -14,6 +14,36 @@ $errors = [];
 $flash = take_auth_flash();
 $formValues = ['id' => 0, 'title' => '', 'body' => '', 'tag' => 'general', 'pinned' => 0];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = (string) ($_POST['action'] ?? 'save');
+    try {
+        if ($action === 'save') {
+            $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+            $rawTitle = (string) ($_POST['title'] ?? '');
+            $rawBody = (string) ($_POST['body'] ?? '');
+            $rawTag = (string) ($_POST['tag'] ?? 'general');
+            $pinned = isset($_POST['pinned']) && $_POST['pinned'] === '1';
+            $formValues = ['id' => $noteId, 'title' => $rawTitle, 'body' => $rawBody, 'tag' => $rawTag, 'pinned' => $pinned ? 1 : 0];
+            $check = validate_note_input($rawTitle, $rawBody, $rawTag);
+            if (!$check['valid']) {
+                $errors = $check['errors'];
+            } elseif ($noteId > 0) {
+                update_user_note($pdo, $noteId, $userId, $rawTitle, $rawBody, $rawTag, $pinned);
+                set_auth_flash('success', 'Note updated.');
+                if (!headers_sent()) { header('Location: index.php'); }
+                exit;
+            } else {
+                create_note($pdo, $userId, $rawTitle, $rawBody, $rawTag, $pinned);
+                set_auth_flash('success', 'Note created.');
+                if (!headers_sent()) { header('Location: index.php'); }
+                exit;
+            }
+        }
+    } catch (Throwable $err) {
+        $errors['form'] = $err->getMessage();
+    }
+}
+
 $searchQuery = '';
 $activeTag = '';
 $notes = list_user_notes($pdo, $userId);
