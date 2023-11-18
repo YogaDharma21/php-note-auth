@@ -56,6 +56,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$editId = filter_var($_GET['edit'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+if ($editId > 0 && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    try {
+        $formValues = assert_note_owner($pdo, $editId, $userId);
+    } catch (RuntimeException $err) {
+        if (str_starts_with($err->getMessage(), 'Forbidden')) {
+            http_response_code(403);
+        }
+        $errors['form'] = $err->getMessage();
+    }
+}
+
 $searchQuery = trim((string) ($_GET['q'] ?? ''));
 $activeTag = strtolower(trim((string) ($_GET['tag'] ?? '')));
 $notes = list_user_notes($pdo, $userId, $searchQuery, $activeTag);
