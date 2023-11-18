@@ -56,10 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$searchQuery = '';
-$activeTag = '';
-$notes = list_user_notes($pdo, $userId);
-$allTags = [];
+$searchQuery = trim((string) ($_GET['q'] ?? ''));
+$activeTag = strtolower(trim((string) ($_GET['tag'] ?? '')));
+$notes = list_user_notes($pdo, $userId, $searchQuery, $activeTag);
+$allTags = list_user_tags($pdo, $userId);
 $csrfInputHtml = csrf_input();
 ?>
 <!DOCTYPE html>
@@ -128,6 +128,24 @@ $csrfInputHtml = csrf_input();
         </form>
       </section>
       <section>
+        <form method="get" action="index.php" class="search-row">
+          <input type="search" name="q" value="<?php echo e($searchQuery); ?>" placeholder="Search note titles or content">
+          <?php if ($activeTag !== ''): ?>
+            <input type="hidden" name="tag" value="<?php echo e($activeTag); ?>">
+          <?php endif; ?>
+          <button type="submit" class="btn">Search</button>
+          <?php if ($searchQuery !== '' || $activeTag !== ''): ?>
+            <a class="btn btn-ghost" href="index.php">Reset</a>
+          <?php endif; ?>
+        </form>
+        <?php if ($allTags !== []): ?>
+          <div class="chip-row">
+            <a class="chip<?php echo $activeTag === '' ? ' chip-active' : ''; ?>" href="index.php<?php echo $searchQuery !== '' ? '?q=' . urlencode($searchQuery) : ''; ?>">All</a>
+            <?php foreach ($allTags as $tagItem): ?>
+              <a class="chip<?php echo $activeTag === $tagItem ? ' chip-active' : ''; ?>" href="index.php?tag=<?php echo urlencode($tagItem); ?><?php echo $searchQuery !== '' ? '&q=' . urlencode($searchQuery) : ''; ?>"><?php echo e($tagItem); ?></a>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
         <?php if ($notes === []): ?>
           <div class="card"><p class="muted">No notes match this filter yet.</p></div>
         <?php else: ?>
