@@ -55,7 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!headers_sent()) { header('Location: index.php'); }
                 exit;
             }
-        } catch (Throwable $err) {
+        } catch (RuntimeException $err) {
+            if (str_starts_with($err->getMessage(), 'Forbidden')) {
+                http_response_code(403);
+            }
             $errors['form'] = $err->getMessage();
         }
     }
