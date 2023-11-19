@@ -248,3 +248,14 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.btn-danger:hover {
+  background: rgba(212, 132, 122, 0.24);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
