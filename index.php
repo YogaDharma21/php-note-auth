@@ -16,43 +16,48 @@ $formValues = ['id' => 0, 'title' => '', 'body' => '', 'tag' => 'general', 'pinn
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = (string) ($_POST['action'] ?? 'save');
-    try {
-        if ($action === 'save') {
-            $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
-            $rawTitle = (string) ($_POST['title'] ?? '');
-            $rawBody = (string) ($_POST['body'] ?? '');
-            $rawTag = (string) ($_POST['tag'] ?? 'general');
-            $pinned = isset($_POST['pinned']) && $_POST['pinned'] === '1';
-            $formValues = ['id' => $noteId, 'title' => $rawTitle, 'body' => $rawBody, 'tag' => $rawTag, 'pinned' => $pinned ? 1 : 0];
-            $check = validate_note_input($rawTitle, $rawBody, $rawTag);
-            if (!$check['valid']) {
-                $errors = $check['errors'];
-            } elseif ($noteId > 0) {
-                update_user_note($pdo, $noteId, $userId, $rawTitle, $rawBody, $rawTag, $pinned);
-                set_auth_flash('success', 'Note updated.');
+    if (!csrf_verify((string) ($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        $errors['form'] = 'Invalid security token. Please reload and try again.';
+    } else {
+        try {
+            if ($action === 'save') {
+                $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+                $rawTitle = (string) ($_POST['title'] ?? '');
+                $rawBody = (string) ($_POST['body'] ?? '');
+                $rawTag = (string) ($_POST['tag'] ?? 'general');
+                $pinned = isset($_POST['pinned']) && $_POST['pinned'] === '1';
+                $formValues = ['id' => $noteId, 'title' => $rawTitle, 'body' => $rawBody, 'tag' => $rawTag, 'pinned' => $pinned ? 1 : 0];
+                $check = validate_note_input($rawTitle, $rawBody, $rawTag);
+                if (!$check['valid']) {
+                    $errors = $check['errors'];
+                } elseif ($noteId > 0) {
+                    update_user_note($pdo, $noteId, $userId, $rawTitle, $rawBody, $rawTag, $pinned);
+                    set_auth_flash('success', 'Note updated.');
+                    if (!headers_sent()) { header('Location: index.php'); }
+                    exit;
+                } else {
+                    create_note($pdo, $userId, $rawTitle, $rawBody, $rawTag, $pinned);
+                    set_auth_flash('success', 'Note created.');
+                    if (!headers_sent()) { header('Location: index.php'); }
+                    exit;
+                }
+            } elseif ($action === 'delete') {
+                $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+                delete_user_note($pdo, $noteId, $userId);
+                set_auth_flash('success', 'Note deleted.');
                 if (!headers_sent()) { header('Location: index.php'); }
                 exit;
-            } else {
-                create_note($pdo, $userId, $rawTitle, $rawBody, $rawTag, $pinned);
-                set_auth_flash('success', 'Note created.');
+            } elseif ($action === 'toggle_pin') {
+                $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
+                toggle_note_pin($pdo, $noteId, $userId);
+                set_auth_flash('success', 'Pin status updated.');
                 if (!headers_sent()) { header('Location: index.php'); }
                 exit;
             }
-        } elseif ($action === 'delete') {
-            $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
-            delete_user_note($pdo, $noteId, $userId);
-            set_auth_flash('success', 'Note deleted.');
-            if (!headers_sent()) { header('Location: index.php'); }
-            exit;
-        } elseif ($action === 'toggle_pin') {
-            $noteId = filter_var($_POST['note_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
-            toggle_note_pin($pdo, $noteId, $userId);
-            set_auth_flash('success', 'Pin status updated.');
-            if (!headers_sent()) { header('Location: index.php'); }
-            exit;
+        } catch (Throwable $err) {
+            $errors['form'] = $err->getMessage();
         }
-    } catch (Throwable $err) {
-        $errors['form'] = $err->getMessage();
     }
 }
 
