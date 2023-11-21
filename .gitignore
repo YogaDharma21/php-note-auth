@@ -10,3 +10,5 @@ vendor/
 *.sqlite-journal
 *.log
 tmp/
+.env
+.DS_Store
