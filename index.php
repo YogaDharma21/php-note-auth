@@ -80,6 +80,7 @@ $searchQuery = trim((string) ($_GET['q'] ?? ''));
 $activeTag = strtolower(trim((string) ($_GET['tag'] ?? '')));
 $notes = list_user_notes($pdo, $userId, $searchQuery, $activeTag);
 $allTags = list_user_tags($pdo, $userId);
+$totalCount = count(list_user_notes($pdo, $userId));
 $csrfInputHtml = csrf_input();
 ?>
 <!DOCTYPE html>
@@ -95,6 +96,7 @@ $csrfInputHtml = csrf_input();
     <header class="topbar">
       <div>
         <h1>Private Notes</h1>
+        <span class="count-meta"><?php echo e((string) count($notes)); ?> shown / <?php echo e((string) $totalCount); ?> total</span>
       </div>
       <div class="user-bar">
         <span class="muted">Signed in as <strong><?php echo e((string) $user['username']); ?></strong></span>
