@@ -36,6 +36,12 @@ function na_assert_throws(callable $fn, string $expectedSubstr, string $label): 
 $tempDb = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'note_auth_test_' . bin2hex(random_bytes(6)) . '.sqlite';
 try {
     $pdo = notes_connect($tempDb);
+    na_assert(is_file($tempDb), 'Temp SQLite DB created in sys_get_temp_dir');
+    $usersCnt = (int) $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'users'")->fetchColumn();
+    $notesCnt = (int) $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'notes'")->fetchColumn();
+    na_assert_same(1, $usersCnt, 'users table created');
+    na_assert_same(1, $notesCnt, 'notes table created');
+    na_assert_same(1, (int) $pdo->query('PRAGMA foreign_keys')->fetchColumn(), 'foreign_keys pragma active');
 } finally {
     $delUser = null;
     $pdo = null;
