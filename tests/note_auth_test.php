@@ -52,6 +52,18 @@ try {
     na_assert(!$badPass['valid'] && isset($badPass['errors']['password']), 'Short password rejected');
     $badConfirm = validate_registration('alice_1', 'alice@example.com', 'password123', 'different123');
     na_assert(!$badConfirm['valid'] && isset($badConfirm['errors']['confirm_password']), 'Mismatched confirmation rejected');
+    $regA = register_user($pdo, 'alice_dev', 'ALICE@Example.com', 'SecretPass123!', 'SecretPass123!', '2023-10-01T10:00:00Z');
+    na_assert($regA['ok'] && $regA['user_id'] > 0, 'User A registered successfully');
+    $aliceId = (int) $regA['user_id'];
+    $rawUser = find_user_by_login($pdo, 'alice_dev');
+    na_assert($rawUser !== null && $rawUser['password_hash'] !== 'SecretPass123!', 'Plaintext password not stored');
+    na_assert(password_verify('SecretPass123!', $rawUser['password_hash']), 'Stored password_hash verifies with password_verify');
+    $dupU = register_user($pdo, 'ALICE_DEV', 'other@example.com', 'SecretPass123!', 'SecretPass123!');
+    na_assert(!$dupU['ok'] && isset($dupU['errors']['username']), 'Duplicate username rejected');
+    $dupE = register_user($pdo, 'alice_two', 'alice@example.com', 'SecretPass123!', 'SecretPass123!');
+    na_assert(!$dupE['ok'] && isset($dupE['errors']['email']), 'Duplicate email rejected');
+    $regB = register_user($pdo, 'bob_dev', 'bob@example.com', 'BobSecret99!', 'BobSecret99!', '2023-10-01T10:05:00Z');
+    $bobId = (int) $regB['user_id'];
 } finally {
     $delUser = null;
     $pdo = null;
