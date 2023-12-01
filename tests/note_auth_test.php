@@ -64,6 +64,10 @@ try {
     na_assert(!$dupE['ok'] && isset($dupE['errors']['email']), 'Duplicate email rejected');
     $regB = register_user($pdo, 'bob_dev', 'bob@example.com', 'BobSecret99!', 'BobSecret99!', '2023-10-01T10:05:00Z');
     $bobId = (int) $regB['user_id'];
+    $loginByName = authenticate_user($pdo, 'alice_dev', 'SecretPass123!');
+    na_assert($loginByName !== null && $loginByName['id'] === $aliceId, 'Authenticate by username works');
+    $loginByEmail = authenticate_user($pdo, 'ALICE@example.com', 'SecretPass123!');
+    na_assert($loginByEmail !== null && $loginByEmail['id'] === $aliceId, 'Authenticate by email works');
 } finally {
     $delUser = null;
     $pdo = null;
