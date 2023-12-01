@@ -42,6 +42,16 @@ try {
     na_assert_same(1, $usersCnt, 'users table created');
     na_assert_same(1, $notesCnt, 'notes table created');
     na_assert_same(1, (int) $pdo->query('PRAGMA foreign_keys')->fetchColumn(), 'foreign_keys pragma active');
+    $badUser = validate_registration('ab', 'a@b.com', 'password123', 'password123');
+    na_assert(!$badUser['valid'] && isset($badUser['errors']['username']), 'Short username rejected');
+    $badChars = validate_registration('bad-user!', 'a@b.com', 'password123', 'password123');
+    na_assert(!$badChars['valid'] && isset($badChars['errors']['username']), 'Special username chars rejected');
+    $badEmail = validate_registration('alice_1', 'not-email', 'password123', 'password123');
+    na_assert(!$badEmail['valid'] && isset($badEmail['errors']['email']), 'Invalid email rejected');
+    $badPass = validate_registration('alice_1', 'alice@example.com', 'short', 'short');
+    na_assert(!$badPass['valid'] && isset($badPass['errors']['password']), 'Short password rejected');
+    $badConfirm = validate_registration('alice_1', 'alice@example.com', 'password123', 'different123');
+    na_assert(!$badConfirm['valid'] && isset($badConfirm['errors']['confirm_password']), 'Mismatched confirmation rejected');
 } finally {
     $delUser = null;
     $pdo = null;
