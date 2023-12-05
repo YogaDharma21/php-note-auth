@@ -68,6 +68,9 @@ try {
     na_assert($loginByName !== null && $loginByName['id'] === $aliceId, 'Authenticate by username works');
     $loginByEmail = authenticate_user($pdo, 'ALICE@example.com', 'SecretPass123!');
     na_assert($loginByEmail !== null && $loginByEmail['id'] === $aliceId, 'Authenticate by email works');
+    na_assert(authenticate_user($pdo, 'alice_dev', 'WrongPass!') === null, 'Wrong password returns null');
+    na_assert(authenticate_user($pdo, 'nobody', 'SecretPass123!') === null, 'Unknown user returns null');
+    na_assert(!array_key_exists('password_hash', $loginByName), 'password_hash omitted from authenticated user');
 } finally {
     $delUser = null;
     $pdo = null;
