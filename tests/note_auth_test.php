@@ -71,6 +71,13 @@ try {
     na_assert(authenticate_user($pdo, 'alice_dev', 'WrongPass!') === null, 'Wrong password returns null');
     na_assert(authenticate_user($pdo, 'nobody', 'SecretPass123!') === null, 'Unknown user returns null');
     na_assert(!array_key_exists('password_hash', $loginByName), 'password_hash omitted from authenticated user');
+    $sess = [];
+    na_assert_throws(fn () => require_auth_user_id($sess), 'Authentication required', 'Unauthenticated guard throws');
+    login_session($loginByName, $sess);
+    na_assert_same($aliceId, require_auth_user_id($sess), 'Authenticated session passes guard');
+    na_assert(current_user($pdo, $sess)['username'] === 'alice_dev', 'current_user resolves logged-in user');
+    logout_session($sess);
+    na_assert(current_user_id($sess) === null, 'logout_session clears user_id');
 } finally {
     $delUser = null;
     $pdo = null;
