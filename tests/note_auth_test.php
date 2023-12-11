@@ -84,6 +84,9 @@ try {
     $inputHtml = csrf_input($csrfSess);
     na_assert(str_contains($inputHtml, 'name="csrf_token"') && str_contains($inputHtml, $tok), 'csrf_input renders hidden token');
     na_assert(csrf_verify($tok, $csrfSess), 'Valid CSRF token passes');
+    na_assert(!csrf_verify('bad-token', $csrfSess), 'Wrong CSRF token fails');
+    na_assert(!csrf_verify('', $csrfSess), 'Empty CSRF token fails');
+    na_assert_throws(fn () => require_valid_csrf('tampered', $csrfSess), 'Invalid CSRF token', 'require_valid_csrf throws on mismatch');
 } finally {
     $delUser = null;
     $pdo = null;
