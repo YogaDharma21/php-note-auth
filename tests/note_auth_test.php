@@ -78,6 +78,12 @@ try {
     na_assert(current_user($pdo, $sess)['username'] === 'alice_dev', 'current_user resolves logged-in user');
     logout_session($sess);
     na_assert(current_user_id($sess) === null, 'logout_session clears user_id');
+    $csrfSess = [];
+    $tok = csrf_token($csrfSess);
+    na_assert_same(64, strlen($tok), 'CSRF token is 64 hex chars');
+    $inputHtml = csrf_input($csrfSess);
+    na_assert(str_contains($inputHtml, 'name="csrf_token"') && str_contains($inputHtml, $tok), 'csrf_input renders hidden token');
+    na_assert(csrf_verify($tok, $csrfSess), 'Valid CSRF token passes');
 } finally {
     $delUser = null;
     $pdo = null;
