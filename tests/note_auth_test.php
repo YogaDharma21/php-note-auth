@@ -87,6 +87,14 @@ try {
     na_assert(!csrf_verify('bad-token', $csrfSess), 'Wrong CSRF token fails');
     na_assert(!csrf_verify('', $csrfSess), 'Empty CSRF token fails');
     na_assert_throws(fn () => require_valid_csrf('tampered', $csrfSess), 'Invalid CSRF token', 'require_valid_csrf throws on mismatch');
+    $badTitle = validate_note_input('', 'Body text');
+    na_assert(!$badTitle['valid'] && isset($badTitle['errors']['title']), 'Empty note title rejected');
+    $badBody = validate_note_input('Title', '');
+    na_assert(!$badBody['valid'] && isset($badBody['errors']['body']), 'Empty note body rejected');
+    $tagCheck = validate_note_input('Study', 'Content', 'PHP 8 / Auth!');
+    na_assert_same('php-8-auth', $tagCheck['data']['tag'], 'Tag normalized safely');
+    $emptyTag = validate_note_input('Study', 'Content', '   ');
+    na_assert_same('general', $emptyTag['data']['tag'], 'Blank tag falls back to general');
 } finally {
     $delUser = null;
     $pdo = null;
