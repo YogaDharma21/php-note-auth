@@ -100,6 +100,12 @@ try {
     na_assert($fetched !== null && $fetched['title'] === 'PHP PDO Guide', 'Owner reads created note');
     na_assert(update_user_note($pdo, $n1, $aliceId, 'PHP PDO Guide v2', 'Use prepared statements and transactions.', 'security', false, '2023-10-02T09:00:00Z'), 'Owner updates note');
     na_assert_same('security', get_note_for_user($pdo, $n1, $aliceId)['tag'], 'Updated tag persisted');
+    na_assert(get_note_for_user($pdo, $n1, $bobId) === null, 'Other user cannot read Alice note');
+    na_assert_throws(fn () => assert_note_owner($pdo, $n1, $bobId), 'Forbidden', 'assert_note_owner blocks Bob');
+    na_assert_throws(fn () => update_user_note($pdo, $n1, $bobId, 'Hacked', 'Overwrite'), 'Forbidden', 'Bob cannot update Alice note');
+    na_assert_throws(fn () => toggle_note_pin($pdo, $n1, $bobId), 'Forbidden', 'Bob cannot pin Alice note');
+    na_assert_throws(fn () => delete_user_note($pdo, $n1, $bobId), 'Forbidden', 'Bob cannot delete Alice note');
+    na_assert_same('PHP PDO Guide v2', get_note_for_user($pdo, $n1, $aliceId)['title'], 'Alice note remained untouched after Bob attempts');
 } finally {
     $delUser = null;
     $pdo = null;
