@@ -95,6 +95,11 @@ try {
     na_assert_same('php-8-auth', $tagCheck['data']['tag'], 'Tag normalized safely');
     $emptyTag = validate_note_input('Study', 'Content', '   ');
     na_assert_same('general', $emptyTag['data']['tag'], 'Blank tag falls back to general');
+    $n1 = create_note($pdo, $aliceId, 'PHP PDO Guide', 'Use prepared statements everywhere.', 'backend', false, '2023-10-02T08:00:00Z');
+    $fetched = get_note_for_user($pdo, $n1, $aliceId);
+    na_assert($fetched !== null && $fetched['title'] === 'PHP PDO Guide', 'Owner reads created note');
+    na_assert(update_user_note($pdo, $n1, $aliceId, 'PHP PDO Guide v2', 'Use prepared statements and transactions.', 'security', false, '2023-10-02T09:00:00Z'), 'Owner updates note');
+    na_assert_same('security', get_note_for_user($pdo, $n1, $aliceId)['tag'], 'Updated tag persisted');
 } finally {
     $delUser = null;
     $pdo = null;
