@@ -106,6 +106,11 @@ try {
     na_assert_throws(fn () => toggle_note_pin($pdo, $n1, $bobId), 'Forbidden', 'Bob cannot pin Alice note');
     na_assert_throws(fn () => delete_user_note($pdo, $n1, $bobId), 'Forbidden', 'Bob cannot delete Alice note');
     na_assert_same('PHP PDO Guide v2', get_note_for_user($pdo, $n1, $aliceId)['title'], 'Alice note remained untouched after Bob attempts');
+    $n2 = create_note($pdo, $aliceId, 'Newer Unpinned', 'Latest meeting notes', 'work', false, '2023-10-03T10:00:00Z');
+    toggle_note_pin($pdo, $n1, $aliceId, '2023-10-02T10:00:00Z');
+    $ordered = list_user_notes($pdo, $aliceId);
+    na_assert_same((int) $n1, (int) $ordered[0]['id'], 'Pinned note sorts above newer unpinned note');
+    na_assert_same((int) $n2, (int) $ordered[1]['id'], 'Unpinned note appears second');
 } finally {
     $delUser = null;
     $pdo = null;
