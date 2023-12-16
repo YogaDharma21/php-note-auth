@@ -111,6 +111,12 @@ try {
     $ordered = list_user_notes($pdo, $aliceId);
     na_assert_same((int) $n1, (int) $ordered[0]['id'], 'Pinned note sorts above newer unpinned note');
     na_assert_same((int) $n2, (int) $ordered[1]['id'], 'Unpinned note appears second');
+    create_note($pdo, $bobId, 'Bob Prepared Note', 'Bob private PDO snippet', 'backend', false, '2023-10-04T10:00:00Z');
+    $aliceMatches = list_user_notes($pdo, $aliceId, 'prepared');
+    na_assert_same(1, count($aliceMatches), 'Search matches note body for Alice only');
+    na_assert_same((int) $n1, (int) $aliceMatches[0]['id'], 'Search result excludes Bob note');
+    $titleMatch = list_user_notes($pdo, $aliceId, 'Meeting');
+    na_assert_same(1, count($titleMatch), 'Search matches body case-insensitively');
 } finally {
     $delUser = null;
     $pdo = null;
