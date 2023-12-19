@@ -117,6 +117,12 @@ try {
     na_assert_same((int) $n1, (int) $aliceMatches[0]['id'], 'Search result excludes Bob note');
     $titleMatch = list_user_notes($pdo, $aliceId, 'Meeting');
     na_assert_same(1, count($titleMatch), 'Search matches body case-insensitively');
+    $n3 = create_note($pdo, $aliceId, '100% Coverage', 'Check SQL_LIKE_escape', 'qa', false, '2023-10-05T10:00:00Z');
+    na_assert_same(1, count(list_user_notes($pdo, $aliceId, '100%')), 'Percent wildcard escaped in search');
+    na_assert_same(1, count(list_user_notes($pdo, $aliceId, 'SQL_LIKE')), 'Underscore wildcard escaped in search');
+    na_assert_same(1, count(list_user_notes($pdo, $aliceId, '', 'qa')), 'Tag filter narrows notes to qa');
+    na_assert(delete_user_note($pdo, $n3, $aliceId), 'Owner deletes own note');
+    na_assert(get_note_for_user($pdo, $n3, $aliceId) === null, 'Deleted note removed');
 } finally {
     $delUser = null;
     $pdo = null;
