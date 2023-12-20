@@ -123,6 +123,8 @@ try {
     na_assert_same(1, count(list_user_notes($pdo, $aliceId, '', 'qa')), 'Tag filter narrows notes to qa');
     na_assert(delete_user_note($pdo, $n3, $aliceId), 'Owner deletes own note');
     na_assert(get_note_for_user($pdo, $n3, $aliceId) === null, 'Deleted note removed');
+    $tags = list_user_tags($pdo, $aliceId);
+    na_assert_same(['security', 'work'], $tags, 'list_user_tags returns sorted distinct user tags');
 } finally {
     $delUser = null;
     $pdo = null;
