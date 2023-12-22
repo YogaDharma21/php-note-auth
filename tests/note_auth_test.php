@@ -134,6 +134,13 @@ try {
     na_assert(authenticate_user($pdo, $sqli, $sqli) === null, 'SQL injection rejected at login');
     $sqliId = create_note($pdo, $aliceId, $sqli, $sqli, 'general', false, '2023-10-06T10:00:00Z');
     na_assert_same($sqli, get_note_for_user($pdo, $sqliId, $aliceId)['title'], 'SQL payload stored safely as literal title');
+    $tempReg = register_user($pdo, 'charlie_tmp', 'charlie@example.com', 'CharliePass1!', 'CharliePass1!');
+    $charlieId = (int) $tempReg['user_id'];
+    create_note($pdo, $charlieId, 'Temp Note', 'Should cascade on user delete');
+    $delUser = $pdo->prepare('DELETE FROM users WHERE id = :id');
+    $delUser->execute([':id' => $charlieId]);
+    $delUser = null;
+    na_assert_same([], list_user_notes($pdo, $charlieId), 'Cascade delete clears user notes');
 } finally {
     $delUser = null;
     $pdo = null;
