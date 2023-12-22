@@ -130,6 +130,10 @@ try {
     na_assert(!str_contains($rendered, '<script>'), 'render_note_card escapes script tags');
     na_assert(str_contains($rendered, '&lt;script&gt;x()&lt;/script&gt;'), 'Escaped title present');
     na_assert(str_contains($rendered, '&quot;alert&quot; &amp; &lt;b&gt;bold&lt;/b&gt;'), 'Escaped body quotes and tags present');
+    $sqli = "' OR '1'='1";
+    na_assert(authenticate_user($pdo, $sqli, $sqli) === null, 'SQL injection rejected at login');
+    $sqliId = create_note($pdo, $aliceId, $sqli, $sqli, 'general', false, '2023-10-06T10:00:00Z');
+    na_assert_same($sqli, get_note_for_user($pdo, $sqliId, $aliceId)['title'], 'SQL payload stored safely as literal title');
 } finally {
     $delUser = null;
     $pdo = null;
