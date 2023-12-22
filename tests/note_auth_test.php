@@ -125,6 +125,11 @@ try {
     na_assert(get_note_for_user($pdo, $n3, $aliceId) === null, 'Deleted note removed');
     $tags = list_user_tags($pdo, $aliceId);
     na_assert_same(['security', 'work'], $tags, 'list_user_tags returns sorted distinct user tags');
+    $xssNote = ['id' => 77, 'title' => '<script>x()</script>', 'body' => '"alert" & <b>bold</b>', 'tag' => 'sec', 'pinned' => 1, 'updated_at' => '2023-10-05T10:00:00Z'];
+    $rendered = render_note_card($xssNote, csrf_input($csrfSess));
+    na_assert(!str_contains($rendered, '<script>'), 'render_note_card escapes script tags');
+    na_assert(str_contains($rendered, '&lt;script&gt;x()&lt;/script&gt;'), 'Escaped title present');
+    na_assert(str_contains($rendered, '&quot;alert&quot; &amp; &lt;b&gt;bold&lt;/b&gt;'), 'Escaped body quotes and tags present');
 } finally {
     $delUser = null;
     $pdo = null;
