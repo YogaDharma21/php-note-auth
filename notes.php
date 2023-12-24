@@ -10,7 +10,10 @@ function normalize_note_tag(string $tag): string
     $clean = strtolower(trim($tag));
     $clean = preg_replace('/[^a-z0-9_-]+/', '-', $clean);
     $clean = is_string($clean) ? trim($clean, '-') : '';
-    return $clean !== '' ? $clean : 'general';
+    if ($clean === '') {
+        return 'general';
+    }
+    return substr($clean, 0, 30);
 }
 
 function validate_note_input(string $title, string $body, string $tag = 'general'): array
