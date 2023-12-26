@@ -165,7 +165,7 @@ function logout_session(?array &$session = null): void
         }
         return;
     }
-    $session = [];
+    unset($session['user_id'], $session['username']);
 }
 
 function current_user_id(?array $session = null): ?int
