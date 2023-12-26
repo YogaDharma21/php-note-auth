@@ -141,6 +141,12 @@ try {
     $delUser->execute([':id' => $charlieId]);
     $delUser = null;
     na_assert_same([], list_user_notes($pdo, $charlieId), 'Cascade delete clears user notes');
+    $fSess = [];
+    set_auth_flash('success', 'Note saved', $fSess);
+    na_assert_same('Note saved', take_auth_flash($fSess)['text'], 'Auth flash returned once');
+    na_assert(take_auth_flash($fSess) === null, 'Auth flash cleared after read');
+    $ghostSess = ['user_id' => $charlieId];
+    na_assert(current_user($pdo, $ghostSess) === null, 'Deleted user id yields null current_user');
 } finally {
     $delUser = null;
     $pdo = null;
