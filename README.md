@@ -15,3 +15,9 @@ PHP 8+ session-authenticated personal notes app backed by PDO SQLite with passwo
 ## Notes CRUD, Ownership, and Search
 - `notes.php`: Enforces `user_id` ownership on every read, edit, pin toggle, and delete query.
 - Supports pinned note priority sorting (`pinned DESC, updated_at DESC, id DESC`), tag filtering, and SQL LIKE wildcard-escaped title/body search.
+
+## Run Locally and Test
+```bash
+php -S localhost:8000
+php tests/note_auth_test.php
+```
