@@ -147,6 +147,8 @@ try {
     na_assert(take_auth_flash($fSess) === null, 'Auth flash cleared after read');
     $ghostSess = ['user_id' => $charlieId];
     na_assert(current_user($pdo, $ghostSess) === null, 'Deleted user id yields null current_user');
+    $escapedText = e("'quoted' & <tag>");
+    na_assert_same('&#039;quoted&#039; &amp; &lt;tag&gt;', $escapedText, 'e() escapes quotes, ampersand, and angle brackets');
 } finally {
     $delUser = null;
     $pdo = null;
